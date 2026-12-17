@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useThemeStore } from "../store/themeStore";
 import { useAuthStore } from "../store/authStore";
 import { useProfileStore } from "../store/profileStore";
-import { COLOR_SCHEME_LABELS, COLOR_SCHEME_PREVIEW, ColorScheme } from "../theme/colors";
+import { COLOR_SCHEME_LABELS, COLOR_SCHEME_PREVIEW, ColorScheme, Theme } from "../theme/colors";
 import { showAlert } from "../utils/appAlert";
 
 export default function SettingsScreen() {

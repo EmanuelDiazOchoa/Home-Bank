@@ -9,9 +9,11 @@
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0F6EFD",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.emanueldiazochoa.homebank"
     },
     "android": {
+      "package": "com.emanueldiazochoa.homebank",
       "adaptiveIcon": {
         "backgroundColor": "#0F6EFD",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -32,7 +34,8 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 220
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }
