@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 import { supabase } from '../services/supabase';
 import { Session } from '@supabase/supabase-js';
+import { translateAuthError } from '../utils/authErrors';
+
+let authSubscription: { unsubscribe: () => void } | null = null;
 
 interface AuthState {
   session: Session | null;
@@ -20,21 +23,21 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   signIn: async (email, password) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { error: error.message };
+    if (error) return { error: translateAuthError(error.message) };
     set({ session: data.session });
     return { error: null };
   },
 
   signUp: async (email, password, fullName) => {
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: { data: { full_name: fullName } },
-  });
-  if (error) return { error: error.message, needsConfirmation: false };
-  set({ session: data.session });
-  return { error: null, needsConfirmation: !data.session };
-},
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: fullName } },
+    });
+    if (error) return { error: translateAuthError(error.message), needsConfirmation: false };
+    set({ session: data.session });
+    return { error: null, needsConfirmation: !data.session };
+  },
 
   signOut: async () => {
     await supabase.auth.signOut();
@@ -42,11 +45,19 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   initialize: async () => {
-    const { data } = await supabase.auth.getSession();
-    set({ session: data.session, isLoading: false });
+    try {
+      const { data } = await supabase.auth.getSession();
+      set({ session: data.session });
+    } catch {
+      set({ session: null });
+    } finally {
+      set({ isLoading: false });
+    }
 
-    supabase.auth.onAuthStateChange((_event, session) => {
+    authSubscription?.unsubscribe();
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       set({ session });
     });
+    authSubscription = listener.subscription;
   },
 }));
